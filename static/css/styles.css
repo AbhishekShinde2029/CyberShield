@@ -618,6 +618,195 @@ th {
   display: none !important;
 }
 
+/* --- Learn Tab: Separate Cards + Focused Single-Module Stage --- */
+.learn-progress-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+  border: 1px solid #bae6fd;
+  margin-bottom: 1.5rem;
+}
+
+body.a11y-contrast .learn-progress-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.learn-progress-track {
+  width: 100%;
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.75rem;
+}
+
+.learn-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #0e7490 0%, #15803d 100%);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.module-overview-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-top: 5px solid var(--teal);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  cursor: pointer;
+}
+
+.module-overview-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px rgba(15, 41, 66, 0.14);
+}
+
+.module-overview-card.mod-theme-phishing { border-top-color: #0e7490; }
+.module-overview-card.mod-theme-digital_arrest { border-top-color: #b91c1c; }
+.module-overview-card.mod-theme-malicious_apps { border-top-color: #b45309; }
+.module-overview-card.mod-theme-upi_otp { border-top-color: #0369a1; }
+.module-overview-card.mod-theme-social_identity { border-top-color: #4f46e5; }
+.module-overview-card.mod-theme-passwords { border-top-color: #15803d; }
+
+.mod-num-pill {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--navy);
+}
+
+.mod-icon-wrap {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #e0f2fe;
+}
+
+.mod-theme-digital_arrest .mod-icon-wrap { background: #fee2e2; }
+.mod-theme-malicious_apps .mod-icon-wrap { background: #fef3c7; }
+.mod-theme-upi_otp .mod-icon-wrap { background: #e0f2fe; }
+.mod-theme-social_identity .mod-icon-wrap { background: #e0e7ff; }
+.mod-theme-passwords .mod-icon-wrap { background: #dcfce7; }
+
+.module-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.stepper-pill {
+  background: var(--surface);
+  color: var(--navy);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.38rem 0.8rem;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stepper-pill.active {
+  background: var(--navy);
+  color: #ffffff;
+  border-color: var(--navy);
+}
+
+.stepper-pill.done {
+  border-color: var(--emerald);
+}
+
+.module-detail-stage {
+  border-top: 6px solid var(--teal);
+  padding: 1.6rem;
+}
+
+.module-detail-stage.mod-theme-digital_arrest { border-top-color: #b91c1c; }
+.module-detail-stage.mod-theme-malicious_apps { border-top-color: #b45309; }
+.module-detail-stage.mod-theme-upi_otp { border-top-color: #0369a1; }
+.module-detail-stage.mod-theme-social_identity { border-top-color: #4f46e5; }
+.module-detail-stage.mod-theme-passwords { border-top-color: #15803d; }
+
+.module-stage-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+}
+
+.module-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 1.4rem;
+}
+
+.mod-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 0.55rem;
+  cursor: pointer;
+}
+
+.mod-check-item input {
+  margin-top: 0.25rem;
+  transform: scale(1.15);
+}
+
+.mod-quiz-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.1rem;
+  margin-top: 1rem;
+}
+
+.mod-quiz-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.45rem;
+  cursor: pointer;
+  font-weight: 400;
+}
+
+.mod-quiz-option:hover {
+  border-color: var(--teal);
+}
+
+.module-stage-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  margin-top: 1.4rem;
+}
+
 @media print {
   .emergency-strip,
   .site-header,
