@@ -159,6 +159,17 @@ CREATE TABLE IF NOT EXISTS used_quiz_tokens (
     used_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    token_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE
+);
+
 CREATE INDEX IF NOT EXISTS idx_quiz_user_type ON quiz_attempts (user_id, quiz_type);
 CREATE INDEX IF NOT EXISTS idx_sim_user ON simulation_results (user_id, simulation_id);
 CREATE INDEX IF NOT EXISTS idx_campaign_participants_cid ON campaign_participants (campaign_id);
+CREATE INDEX IF NOT EXISTS idx_pwd_reset_hash ON password_reset_tokens (token_hash);

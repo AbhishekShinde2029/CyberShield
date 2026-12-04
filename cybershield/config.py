@@ -49,3 +49,11 @@ class Config:
     # Production/evaluator admin credentials must be supplied via environment variables
     DEFAULT_ADMIN_EMAIL = os.environ.get("CYBERSHIELD_ADMIN_EMAIL", "").strip().lower()
     DEFAULT_ADMIN_PASSWORD = os.environ.get("CYBERSHIELD_ADMIN_PASSWORD", "")
+
+    # Optional SMTP email configuration for self-service password reset links
+    SMTP_HOST = os.environ.get("CYBERSHIELD_SMTP_HOST", "").strip()
+    SMTP_PORT = int(os.environ.get("CYBERSHIELD_SMTP_PORT", "587") or 587)
+    SMTP_USER = os.environ.get("CYBERSHIELD_SMTP_USER", "").strip()
+    SMTP_PASSWORD = os.environ.get("CYBERSHIELD_SMTP_PASSWORD", "")
+    SMTP_FROM = os.environ.get("CYBERSHIELD_SMTP_FROM", "").strip()
+    SMTP_USE_TLS = os.environ.get("CYBERSHIELD_SMTP_USE_TLS", "1") == "1"

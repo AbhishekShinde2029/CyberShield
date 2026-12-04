@@ -1,10 +1,13 @@
 """Authentication, password hashing, CSRF protection, and RBAC helpers."""
 from __future__ import annotations
 
+import hashlib
 import hmac
 import re
 import secrets
-from datetime import date
+import smtplib
+from datetime import date, datetime, timedelta, timezone
+from email.message import EmailMessage
 from functools import wraps
 from typing import Callable
 
@@ -175,6 +178,88 @@ def rotate_session_security_state() -> None:
     """Rotate CSRF token and clear transient quiz state across auth transitions."""
     session["csrf_token"] = secrets.token_urlsafe(32)
     session.pop("active_quiz", None)
+
+
+def _hash_reset_token(raw_token: str) -> str:
+    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+
+
+def create_password_reset_token(db_conn, user_id: int, ttl_minutes: int = 30) -> str:
+    """Generate a single-use expiring password reset token (stored hashed in DB)."""
+    db_conn.execute(
+        "UPDATE password_reset_tokens SET used = 1 WHERE user_id = ? AND used = 0",
+        (user_id,),
+    )
+    raw_token = secrets.token_urlsafe(32)
+    expires_at = (datetime.now(timezone.utc) + timedelta(minutes=ttl_minutes)).isoformat()
+    db_conn.execute(
+        """
+        INSERT INTO password_reset_tokens (user_id, token_hash, expires_at, used)
+        VALUES (?, ?, ?, 0)
+        """,
+        (user_id, _hash_reset_token(raw_token), expires_at),
+    )
+    db_conn.commit()
+    return raw_token
+
+
+def verify_reset_token(db_conn, raw_token: str) -> dict | None:
+    """Validate a raw password reset token against stored hash, usage flag, and expiry."""
+    if not raw_token or len(raw_token) < 16:
+        return None
+    row = db_conn.execute(
+        """
+        SELECT prt.token_id, prt.user_id, prt.expires_at, prt.used, u.email, u.name
+        FROM password_reset_tokens prt
+        JOIN users u ON u.user_id = prt.user_id
+        WHERE prt.token_hash = ? AND prt.used = 0
+        """,
+        (_hash_reset_token(raw_token),),
+    ).fetchone()
+    if row is None:
+        return None
+    try:
+        expires_dt = datetime.fromisoformat(str(row["expires_at"]))
+        if expires_dt.tzinfo is None:
+            expires_dt = expires_dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+    if datetime.now(timezone.utc) > expires_dt:
+        return None
+    return dict(row)
+
+
+def consume_reset_tokens(db_conn, user_id: int) -> None:
+    """Invalidate all reset tokens for user after password change."""
+    db_conn.execute("UPDATE password_reset_tokens SET used = 1 WHERE user_id = ?", (user_id,))
+
+
+def send_reset_email(to_email: str, reset_url: str, app_config: dict) -> bool:
+    """Send password reset link via configured SMTP server; returns False if unconfigured."""
+    host = app_config.get("SMTP_HOST") or ""
+    sender = app_config.get("SMTP_FROM") or app_config.get("SMTP_USER") or ""
+    if not host or not sender:
+        return False
+    msg = EmailMessage()
+    msg["Subject"] = "CyberShield Password Reset"
+    msg["From"] = sender
+    msg["To"] = to_email
+    msg.set_content(
+        "You requested a password reset for your CyberShield account.\n\n"
+        f"Open this one-time link (valid for 30 minutes):\n{reset_url}\n\n"
+        "If you did not request this reset, you can safely ignore this message."
+    )
+    port = int(app_config.get("SMTP_PORT") or 587)
+    user = app_config.get("SMTP_USER") or ""
+    password = app_config.get("SMTP_PASSWORD") or ""
+    use_tls = bool(app_config.get("SMTP_USE_TLS", True))
+    with smtplib.SMTP(host, port, timeout=15) as server:
+        if use_tls:
+            server.starttls()
+        if user and password:
+            server.login(user, password)
+        server.send_message(msg)
+    return True
 
 
 def looks_like_sensitive_credential(text: str) -> bool:

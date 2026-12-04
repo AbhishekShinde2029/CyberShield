@@ -25,7 +25,10 @@
         <label for="login-password">Password</label>
         <input type="password" id="login-password" name="password" required autocomplete="current-password">
       </div>
-      <button type="submit" class="btn btn-primary">Sign In</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+        <button type="submit" class="btn btn-primary">Sign In</button>
+        <a href="{{ url_for('main.forgot_password_page') }}" style="font-size:0.9rem;font-weight:600;">Forgot Password?</a>
+      </div>
     </form>
   </section>
 

@@ -47,6 +47,7 @@ def main() -> int:
             "/emergency",
             "/impact",
             "/auth",
+            "/forgot-password",
             "/healthz",
         ]
         try:

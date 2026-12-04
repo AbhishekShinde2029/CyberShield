@@ -28,6 +28,8 @@ from flask import (
 
 from cybershield.auth import (
     admin_required,
+    consume_reset_tokens,
+    create_password_reset_token,
     get_csrf_token,
     hash_password,
     login_required,
@@ -35,7 +37,10 @@ from cybershield.auth import (
     require_csrf,
     rotate_session_security_state,
     sanitize_pseudonym,
+    send_reset_email,
+    validate_csrf,
     verify_password,
+    verify_reset_token,
 )
 from cybershield.db import get_db
 from cybershield.engine import (
@@ -237,6 +242,123 @@ def logout():
     session.pop("user_id", None)
     rotate_session_security_state()
     return redirect(url_for("main.index"))
+
+
+def _smtp_is_configured() -> bool:
+    return bool(
+        current_app.config.get("SMTP_HOST")
+        and (current_app.config.get("SMTP_FROM") or current_app.config.get("SMTP_USER"))
+    )
+
+
+@bp.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password_page():
+    smtp_ready = _smtp_is_configured()
+    if request.method == "GET":
+        return render_template("forgot_password.html", smtp_ready=smtp_ready, message=None, error=None)
+
+    if not validate_csrf():
+        abort(403, description="Invalid or missing CSRF token.")
+
+    email = (request.form.get("email") or "").strip().lower()
+    if "@" not in email or len(email) < 5:
+        return render_template(
+            "forgot_password.html",
+            smtp_ready=smtp_ready,
+            message=None,
+            error="Please enter a valid email address.",
+        ), 400
+
+    db = get_db()
+    user = db.execute("SELECT user_id, email FROM users WHERE email = ?", (email,)).fetchone()
+    if user is not None and smtp_ready:
+        raw_token = create_password_reset_token(db, user["user_id"], ttl_minutes=30)
+        reset_url = url_for("main.reset_password_page", token=raw_token, _external=True)
+        try:
+            send_reset_email(user["email"], reset_url, current_app.config)
+        except Exception:
+            # Avoid enumerating accounts or leaking SMTP internals on failure
+            pass
+
+    return render_template(
+        "forgot_password.html",
+        smtp_ready=smtp_ready,
+        message=(
+            "If an account exists for that email and email delivery is configured, "
+            "a 30-minute reset link has been sent. Otherwise, ask your Community Coordinator (Admin) "
+            "to issue a one-time reset link from the Admin panel."
+        ),
+        error=None,
+    )
+
+
+@bp.route("/reset-password/<token>", methods=["GET", "POST"])
+def reset_password_page(token: str):
+    db = get_db()
+    token_row = verify_reset_token(db, token)
+    if request.method == "GET":
+        if token_row is None:
+            return render_template(
+                "reset_password.html",
+                token=token,
+                valid_token=False,
+                success=False,
+                error="This password reset link is invalid or has expired. Please request a new one.",
+            ), 400
+        return render_template(
+            "reset_password.html",
+            token=token,
+            valid_token=True,
+            success=False,
+            error=None,
+        )
+
+    if not validate_csrf():
+        abort(403, description="Invalid or missing CSRF token.")
+
+    if token_row is None:
+        return render_template(
+            "reset_password.html",
+            token=token,
+            valid_token=False,
+            success=False,
+            error="This password reset link is invalid, expired, or has already been used.",
+        ), 400
+
+    new_password = request.form.get("new_password") or ""
+    confirm_password = request.form.get("confirm_password") or ""
+    if len(new_password) < 8:
+        return render_template(
+            "reset_password.html",
+            token=token,
+            valid_token=True,
+            success=False,
+            error="New password must be at least 8 characters long.",
+        ), 400
+    if new_password != confirm_password:
+        return render_template(
+            "reset_password.html",
+            token=token,
+            valid_token=True,
+            success=False,
+            error="Passwords do not match.",
+        ), 400
+
+    db.execute(
+        "UPDATE users SET password_hash = ? WHERE user_id = ?",
+        (hash_password(new_password), token_row["user_id"]),
+    )
+    consume_reset_tokens(db, token_row["user_id"])
+    db.commit()
+    rotate_session_security_state()
+
+    return render_template(
+        "reset_password.html",
+        token=token,
+        valid_token=False,
+        success=True,
+        error=None,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1157,3 +1279,32 @@ def campaign_entry(campaign_code: str):
     if target and target != "all":
         return redirect(url_for("main.learn_page") + f"#mod-{target}")
     return redirect(url_for("main.quiz_page"))
+
+
+@bp.route("/api/admin/reset-link", methods=["POST"])
+@admin_required
+@require_csrf
+def admin_generate_reset_link():
+    """Allow coordinators to issue a 30-minute single-use reset link for learner accounts."""
+    payload = _json_dict()
+    if payload is None:
+        return jsonify({"error": "JSON payload must be an object."}), 400
+    email = str(payload.get("email") or "").strip().lower()
+    if "@" not in email:
+        return jsonify({"error": "Please enter a valid learner email address."}), 400
+
+    db = get_db()
+    user = db.execute("SELECT user_id, email, role FROM users WHERE email = ?", (email,)).fetchone()
+    if user is None:
+        return jsonify({"error": "No user account found for that email."}), 404
+    if user["role"] != "learner":
+        return jsonify({"error": "Admin passwords cannot be reset here; update via host environment variables or CLI."}), 403
+
+    raw_token = create_password_reset_token(db, user["user_id"], ttl_minutes=30)
+    reset_url = url_for("main.reset_password_page", token=raw_token, _external=True)
+    return jsonify({
+        "ok": True,
+        "email": user["email"],
+        "reset_url": reset_url,
+        "expires_minutes": 30,
+    }), 201

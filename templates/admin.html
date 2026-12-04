@@ -97,6 +97,20 @@
         <li>No feedback submitted yet.</li>
       {% endfor %}
     </ul>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:1rem 0;">
+    <h3>Learner Password Reset Helper</h3>
+    <p style="font-size:0.86rem;color:var(--muted);margin-top:0;">
+      Generate a one-time 30-minute reset link to help a learner who forgot their password.
+    </p>
+    <form id="admin-reset-form">
+      <div class="form-group">
+        <label for="reset-learner-email">Learner Email</label>
+        <input type="email" id="reset-learner-email" required placeholder="learner@example.com">
+      </div>
+      <button type="submit" class="btn btn-outline">Generate 1-Time Reset Link</button>
+    </form>
+    <div id="admin-reset-output" aria-live="polite" style="margin-top:0.6rem;"></div>
   </section>
 </div>
 

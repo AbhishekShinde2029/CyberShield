@@ -117,4 +117,32 @@
       });
     });
   }
+
+  const resetForm = document.getElementById("admin-reset-form");
+  const resetOut = document.getElementById("admin-reset-output");
+  if (resetForm && resetOut) {
+    resetForm.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const email = document.getElementById("reset-learner-email").value;
+      const { ok, data } = await window.CyberShield.postJson("/api/admin/reset-link", { email });
+      resetOut.innerHTML = "";
+      const box = document.createElement("div");
+      box.className = "alert " + (ok ? "alert-success" : "alert-danger");
+      if (!ok) {
+        box.textContent = data.error || "Unable to generate reset link.";
+        resetOut.appendChild(box);
+        return;
+      }
+      const msg = document.createElement("div");
+      msg.textContent = "One-time link valid for " + data.expires_minutes + " minutes for " + data.email + ":";
+      const linkInput = document.createElement("input");
+      linkInput.type = "text";
+      linkInput.readOnly = true;
+      linkInput.value = data.reset_url;
+      linkInput.style.marginTop = "0.4rem";
+      box.appendChild(msg);
+      box.appendChild(linkInput);
+      resetOut.appendChild(box);
+    });
+  }
 })();
