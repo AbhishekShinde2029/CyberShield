@@ -47,6 +47,7 @@ def main() -> int:
             "/emergency",
             "/impact",
             "/auth",
+            "/healthz",
         ]
         try:
             csrf = None

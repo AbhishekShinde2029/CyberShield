@@ -21,7 +21,7 @@ def get_db() -> sqlite3.Connection:
     if "db" not in g:
         db_path = Path(current_app.config["DATABASE_PATH"])
         db_path.parent.mkdir(parents=True, exist_ok=True)
-        conn = sqlite3.connect(str(db_path), detect_types=sqlite3.PARSE_DECLTYPES)
+        conn = sqlite3.connect(str(db_path), timeout=30.0, detect_types=sqlite3.PARSE_DECLTYPES)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON;")
         g.db = conn
@@ -42,9 +42,10 @@ def init_db(app) -> None:
 
     db_path = Path(app.config["DATABASE_PATH"])
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(db_path))
+    conn = sqlite3.connect(str(db_path), timeout=30.0)
     conn.row_factory = sqlite3.Row
     try:
+        conn.execute("PRAGMA journal_mode = WAL;")
         conn.execute("PRAGMA foreign_keys = ON;")
         conn.executescript(schema_sql)
         cols = {row["name"] for row in conn.execute("PRAGMA table_info(quiz_attempts)").fetchall()}

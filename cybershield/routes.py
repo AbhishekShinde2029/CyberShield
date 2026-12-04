@@ -114,6 +114,11 @@ def inject_template_context() -> dict[str, Any]:
     }
 
 
+@bp.route("/healthz")
+def healthz():
+    return jsonify({"status": "ok"}), 200
+
+
 @bp.route("/set-language/<lang_code>")
 def set_language(lang_code: str):
     if lang_code in ("en", "hi", "kn"):

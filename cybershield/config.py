@@ -27,8 +27,8 @@ class Config:
     """Default application configuration."""
 
     BASE_DIR = BASE_DIR
-    INSTANCE_DIR = BASE_DIR / "instance"
-    DATABASE_PATH = str(INSTANCE_DIR / "cybershield.db")
+    INSTANCE_DIR = Path(os.environ.get("CYBERSHIELD_INSTANCE_DIR", str(BASE_DIR / "instance")))
+    DATABASE_PATH = os.environ.get("CYBERSHIELD_DATABASE_PATH", str(INSTANCE_DIR / "cybershield.db"))
     DB_BACKEND = os.environ.get("CYBERSHIELD_DB_BACKEND", "sqlite")
     MYSQL_DSN = os.environ.get("CYBERSHIELD_MYSQL_DSN", "")
 
@@ -36,6 +36,7 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = os.environ.get("CYBERSHIELD_HTTPS", "0") == "1"
+    TRUST_PROXY = os.environ.get("CYBERSHIELD_TRUST_PROXY", "0") == "1"
 
     SUPPORTED_LANGUAGES = ("en", "hi", "kn")
     DEFAULT_LANGUAGE = "en"

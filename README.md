@@ -39,6 +39,14 @@ CyberShield ships with **no default admin password**. Admin accounts are provisi
 
 For production deployment (Render, PythonAnywhere, or college server), always configure `CYBERSHIELD_SECRET_KEY`, `CYBERSHIELD_ADMIN_EMAIL`, `CYBERSHIELD_ADMIN_PASSWORD`, and `CYBERSHIELD_HTTPS=1` in your host environment settings (see `.env.example`).
 
+### Deploying on Render
+1. Push this repository to GitHub (`render.yaml` and `Procfile` are already included).
+2. In Render, select **New + -> Web Service** (or **Blueprint**) connected to your repository:
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `gunicorn --workers 1 --threads 4 --bind 0.0.0.0:$PORT app:app`
+   - **Health Check Path:** `/healthz`
+3. Set `CYBERSHIELD_ADMIN_EMAIL` and `CYBERSHIELD_ADMIN_PASSWORD` (plus `CYBERSHIELD_SECRET_KEY`, `CYBERSHIELD_HTTPS=1`, `CYBERSHIELD_TRUST_PROXY=1`) in Render **Environment Variables**.
+
 *(Learner registration at `/auth` always assigns `role='learner'`.)*
 
 ## MySQL Support
