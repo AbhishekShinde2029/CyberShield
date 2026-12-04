@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ t.emergency_heading }} — {{ t.brand }}{% endblock %}
+{% block content %}
+<h1>{{ t.emergency_heading }}</h1>
+
+<div class="alert alert-danger">
+  <strong>Official Reporting Notice:</strong> CyberShield guides you to official Government of India reporting channels.
+  This educational platform does <strong>NOT</strong> file police complaints on your behalf, and never ask you for real OTPs, PINs, or card numbers.
+</div>
+
+<div class="grid-2" style="margin-bottom:1.25rem;">
+  <section class="card" style="border-top:5px solid var(--crimson);">
+    <h2>Immediate 6-Step Action Plan</h2>
+    <ol style="padding-left:1.2rem;">
+      <li><strong>Stop communication immediately:</strong> Hang up or close the chat with the suspected fraudster—even if they threaten arrest or account closure.</li>
+      <li><strong>Never share sensitive codes:</strong> Do NOT give OTPs, ATM/UPI PINs, CVV, passwords, or remote screen access (AnyDesk/TeamViewer).</li>
+      <li><strong>Call India's Cyber Fraud Helpline — 1930:</strong> Dial <strong>1930</strong> as fast as possible (Golden Hour) for financial fraud so banks can attempt holding stolen funds.</li>
+      <li><strong>Contact your bank officially:</strong> Use the phone number printed on the back of your bank card or inside your verified banking app to freeze cards/UPI/netbanking.</li>
+      <li><strong>Preserve all digital evidence:</strong> Take screenshots of messages, URLs, caller phone numbers, UPI IDs, and transaction reference numbers (UTR).</li>
+      <li><strong>Report on the Official National Portal:</strong> Submit a formal complaint at
+        <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer"><strong>https://cybercrime.gov.in/</strong></a>.
+      </li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Evidence Readiness Checklist (Local Only)</h2>
+    <p style="font-size:0.9rem;color:var(--muted);">
+      Use this checklist to prepare your complaint before calling <strong>1930</strong> or visiting <strong>cybercrime.gov.in</strong>.
+      Nothing ticked here leaves your browser.
+    </p>
+    <ul class="checklist">
+      <li><input type="checkbox" id="ev1"><label for="ev1">Date, exact time, and debited amount recorded</label></li>
+      <li><input type="checkbox" id="ev2"><label for="ev2">Transaction ID / UTR number from bank SMS or UPI app</label></li>
+      <li><input type="checkbox" id="ev3"><label for="ev3">Bank account / card last 4 digits (NEVER full PIN/CVV)</label></li>
+      <li><input type="checkbox" id="ev4"><label for="ev4">Screenshots of suspicious SMS, WhatsApp chat, or phishing URL</label></li>
+      <li><input type="checkbox" id="ev5"><label for="ev5">Scammer's phone number, caller ID, or fake UPI ID saved</label></li>
+      <li><input type="checkbox" id="ev6"><label for="ev6">If suspicious APK was installed: Wi-Fi/Data disabled &amp; app uninstalled</label></li>
+    </ul>
+
+    <div class="cta-row">
+      <a class="btn btn-danger" href="tel:1930">📞 Dial 1930 Helpline</a>
+      <a class="btn btn-primary" href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">🌐 Open cybercrime.gov.in</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

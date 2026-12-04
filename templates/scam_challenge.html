@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ t.scam_heading }} — {{ t.brand }}{% endblock %}
+{% block content %}
+<h1>{{ t.scam_heading }}</h1>
+<p>{{ t.scam_intro }}</p>
+
+<div class="card" style="margin-bottom:1.25rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
+  <div>
+    <strong>Challenge Score:</strong>
+    <span id="scam-score">0</span> / <span id="scam-attempted">0</span> correct (out of {{ cards|length }})
+  </div>
+  <span class="badge badge-info">All messages below are fictional training examples</span>
+</div>
+
+<div class="grid-2" id="scam-cards">
+  {% for card in cards %}
+  <article class="card scam-card" data-id="{{ card.id }}">
+    <span class="sim-watermark">{{ card.channel }}</span>
+    <div style="font-size:0.85rem;color:var(--muted);margin-bottom:0.4rem;">
+      <strong>From:</strong> {{ card.sender }}
+    </div>
+    <blockquote style="margin:0.5rem 0 1rem;padding:0.8rem;background:var(--surface-alt);border-radius:8px;border-left:4px solid var(--navy);">
+      "{{ card.message }}"
+    </blockquote>
+    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+      <button type="button" class="btn btn-success scam-choice" data-choice="Safe">Safe</button>
+      <button type="button" class="btn btn-accent scam-choice" data-choice="Suspicious">Suspicious</button>
+      <button type="button" class="btn btn-danger scam-choice" data-choice="Scam">Scam</button>
+    </div>
+    <div class="scam-result" aria-live="polite" style="margin-top:0.75rem;"></div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/scam_challenge.js') }}"></script>
+{% endblock %}

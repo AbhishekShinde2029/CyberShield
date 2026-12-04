@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}{{ t.admin_heading }} — {{ t.brand }}{% endblock %}
+{% block content %}
+<h1>{{ t.admin_heading }}</h1>
+<p style="color:var(--muted);">
+  Monitor real participant quiz completion, Pre-Test vs Post-Test improvement, most misunderstood scam categories,
+  and organize outreach campaigns with scannable QR codes and CSV attendance reports.
+</p>
+
+<section class="grid-4" style="margin-bottom:1.25rem;">
+  <div class="card">
+    <small>Total Learners</small>
+    <div class="kpi-num">{{ analytics.total_learners }}</div>
+    <small>Quiz Completion: {{ analytics.quiz_completion_rate }}%</small>
+  </div>
+  <div class="card">
+    <small>Pre-Test Avg ({{ analytics.pre_test_count }} runs)</small>
+    <div class="kpi-num">{{ analytics.impact.pre_avg }}%</div>
+    <small>Baseline Awareness</small>
+  </div>
+  <div class="card">
+    <small>Post-Test Avg ({{ analytics.post_test_count }} runs)</small>
+    <div class="kpi-num">{{ analytics.impact.post_avg }}%</div>
+    <small>Post-Training Score</small>
+  </div>
+  <div class="card">
+    <small>Measured Impact Gain</small>
+    <div class="kpi-num">+{{ analytics.impact.percentage_point_increase }} pp</div>
+    <small>
+      {% if analytics.impact.relative_improvement_pct is not none %}
+        Relative Improvement: {{ analytics.impact.relative_improvement_pct }}%
+      {% else %}
+        Awaiting Pre &amp; Post tests
+      {% endif %}
+    </small>
+  </div>
+</section>
+
+<div class="grid-2" style="margin-bottom:1.25rem;">
+  <section class="card">
+    <h2>Pre-Test vs Post-Test Comparison Chart</h2>
+    <canvas id="chart-pre-post" width="460" height="240" aria-label="Pre-test vs Post-test score comparison"></canvas>
+  </section>
+  <section class="card">
+    <h2>Topic Accuracy &amp; Misunderstood Categories</h2>
+    <canvas id="chart-categories" width="460" height="240" aria-label="Category accuracy breakdown"></canvas>
+    <div id="analytics-data" class="hidden" data-analytics='{{ analytics | tojson }}'></div>
+  </section>
+</div>
+
+<div class="grid-2" style="margin-bottom:1.25rem;">
+  <section class="card">
+    <h2>Create Community Awareness Campaign</h2>
+    <form id="campaign-form">
+      <div class="form-group">
+        <label for="camp-name">Campaign / Workshop Name</label>
+        <input type="text" id="camp-name" required placeholder="e.g., Gram Panchayat Senior Citizen Cyber Camp">
+      </div>
+      <div class="form-group">
+        <label for="camp-loc">Location / Institution</label>
+        <input type="text" id="camp-loc" required placeholder="e.g., Community Hall / Govt College">
+      </div>
+      <div class="form-group">
+        <label for="camp-date">Event Date</label>
+        <input type="date" id="camp-date" required>
+      </div>
+      <div class="form-group">
+        <label for="camp-module">Target Module Focus</label>
+        <select id="camp-module">
+          <option value="all">Full Programme (Pre-Test &amp; All Modules)</option>
+          <option value="phishing-links">Phishing &amp; Links</option>
+          <option value="digital-arrest">Digital Arrest Scams</option>
+          <option value="malicious-apks">Malicious APKs &amp; Permissions</option>
+          <option value="otp-upi-fraud">OTP &amp; UPI Fraud</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="camp-expected">Expected Participants</label>
+        <input type="number" id="camp-expected" value="40" min="1">
+      </div>
+      <button type="submit" class="btn btn-primary">Create Campaign &amp; Generate QR</button>
+      <div id="campaign-msg" aria-live="polite" style="margin-top:0.5rem;"></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Feedback Summary &amp; Certificates</h2>
+    <p><strong>Certificates Issued:</strong> {{ analytics.certificates_issued }}</p>
+    <p><strong>Total Campaign Attendance Recorded:</strong> {{ analytics.campaign_attendance_total }}</p>
+    <p><strong>Average Rating:</strong> {{ analytics.avg_feedback_rating }} / 5 ({{ analytics.feedback_count }} responses)</p>
+    <p><strong>Post-Training Confidence:</strong> {{ analytics.avg_confidence_after }} / 5</p>
+    <h3>Recent Community Feedback</h3>
+    <ul style="padding-left:1.1rem;font-size:0.9rem;">
+      {% for fb in recent_feedback %}
+        <li><strong>{{ fb.pseudonym }}</strong> ({{ fb.rating }}★): {{ fb.comments or 'No comment' }}</li>
+      {% else %}
+        <li>No feedback submitted yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Community Campaigns, QR Codes &amp; Participation Reports</h2>
+  <div class="table-wrap">
+    <table id="campaigns-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Campaign Name</th>
+          <th>Location</th>
+          <th>Date</th>
+          <th>Attendance</th>
+          <th>QR Code</th>
+          <th>Record Attendee</th>
+          <th>Report</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in campaigns %}
+        <tr data-campaign-id="{{ c.campaign_id }}">
+          <td><code>{{ c.campaign_code }}</code></td>
+          <td>{{ c.campaign_name }}</td>
+          <td>{{ c.location }}</td>
+          <td>{{ c.event_date }}</td>
+          <td class="camp-att-cell">{{ c.recorded_attendance }} / {{ c.expected_participants }}</td>
+          <td>
+            <a class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.8rem;"
+               href="{{ url_for('main.campaign_qr_png', campaign_code=c.campaign_code) }}" target="_blank">
+              Download QR PNG
+            </a>
+          </td>
+          <td>
+            <button type="button" class="btn btn-accent record-att-btn" style="padding:0.25rem 0.55rem;font-size:0.8rem;"
+                    data-cid="{{ c.campaign_id }}">
+              + Check In
+            </button>
+          </td>
+          <td>
+            <a class="btn btn-primary" style="padding:0.25rem 0.55rem;font-size:0.8rem;"
+               href="{{ url_for('main.export_campaign_csv', campaign_id=c.campaign_id) }}">
+              Export CSV
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr id="no-campaigns-row"><td colspan="8">No campaigns created yet. Use the form above to launch a community campaign and generate its QR code.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

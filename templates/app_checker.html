@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ t.app_heading }} — {{ t.brand }}{% endblock %}
+{% block content %}
+<h1>{{ t.app_heading }}</h1>
+<p>{{ t.app_intro }}</p>
+
+<div class="alert alert-warn">
+  <strong>Important Educational Scope:</strong> This is a rule-based educational checker designed to teach permission hygiene
+  (inspired by CERT-In guidance). A filename or permission list alone cannot prove or guarantee whether an app is malware.
+  Never install or upload real suspicious APK files here.
+</div>
+
+<div class="card" style="margin-bottom:1.2rem;">
+  <strong>Quick Educational Scenarios (Click to Pre-fill):</strong>
+  <div class="cta-row" style="margin-top:0.6rem;">
+    {% for p in presets %}
+      <button type="button"
+              class="btn btn-outline preset-btn"
+              data-preset='{{ p | tojson }}'>
+        {{ p.app_name }}
+      </button>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Inspect Fictional / Candidate App Profile</h2>
+    <form id="app-checker-form">
+      <div class="form-group">
+        <label for="app-name">App Name</label>
+        <input type="text" id="app-name" value="BrightFlash Ultra Torch" required>
+      </div>
+      <div class="form-group">
+        <label for="app-dev">Developer Name</label>
+        <input type="text" id="app-dev" value="Unknown Developer" required>
+      </div>
+      <div class="form-group">
+        <label for="app-category">Stated App Category</label>
+        <select id="app-category">
+          <option value="flashlight_utility">Flashlight / Basic Utility</option>
+          <option value="calculator_pdf">Calculator / PDF Reader</option>
+          <option value="wallpaper_clock">Wallpaper / Clock</option>
+          <option value="finance_loan">Instant Loan / Finance App</option>
+          <option value="banking">Banking / Payments App</option>
+          <option value="messaging">Messaging App</option>
+          <option value="game">Offline Game</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="app-source">Download Source</label>
+        <select id="app-source">
+          <option value="whatsapp_apk">WhatsApp / Telegram Shared APK</option>
+          <option value="sms_link_apk">SMS Unknown Link APK</option>
+          <option value="third_party_site">Third-Party APK Website</option>
+          <option value="official_store">Official App Store (Play Store / App Store)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="app-privacy">Privacy Policy Availability</label>
+        <select id="app-privacy">
+          <option value="missing">Missing / None</option>
+          <option value="unclear">Unclear / Generic</option>
+          <option value="verified">Verified Official Policy</option>
+        </select>
+      </div>
+
+      <fieldset style="border:1px solid var(--border);border-radius:8px;padding:0.75rem;margin-bottom:0.9rem;">
+        <legend><strong>Requested Permissions</strong></legend>
+        <div class="grid-2" style="gap:0.35rem;">
+          <label><input type="checkbox" name="perm" value="read_sms" checked> Read SMS (OTPs)</label>
+          <label><input type="checkbox" name="perm" value="send_sms"> Send SMS</label>
+          <label><input type="checkbox" name="perm" value="read_contacts" checked> Read Contacts</label>
+          <label><input type="checkbox" name="perm" value="read_call_log" checked> Read Call Log</label>
+          <label><input type="checkbox" name="perm" value="accessibility_service"> Accessibility Service</label>
+          <label><input type="checkbox" name="perm" value="install_unknown_apps"> Install Unknown Apps</label>
+          <label><input type="checkbox" name="perm" value="screen_overlay"> Screen Overlay</label>
+          <label><input type="checkbox" name="perm" value="camera" checked> Camera / Flash</label>
+          <label><input type="checkbox" name="perm" value="microphone"> Microphone</label>
+          <label><input type="checkbox" name="perm" value="location_precise"> Precise GPS Location</label>
+        </div>
+      </fieldset>
+
+      <fieldset style="border:1px solid var(--border);border-radius:8px;padding:0.75rem;margin-bottom:0.9rem;">
+        <legend><strong>Suspicious Behaviour Indicators</strong></legend>
+        <label style="display:block;"><input type="checkbox" name="behavior" value="asks_disable_play_protect"> Asks to disable Google Play Protect</label>
+        <label style="display:block;"><input type="checkbox" name="behavior" value="asks_screen_share"> Requests screen-sharing app during support</label>
+        <label style="display:block;"><input type="checkbox" name="behavior" value="harasses_contacts_threat"> Threatens to message contacts</label>
+        <label style="display:block;"><input type="checkbox" name="behavior" value="mimics_bank_name"> Mimics bank or government portal name</label>
+        <label style="display:block;"><input type="checkbox" name="behavior" value="hidden_icon_after_install"> Hides app icon after install</label>
+      </fieldset>
+
+      <button type="submit" class="btn btn-primary">Analyze Educational Risk</button>
+    </form>
+  </section>
+
+  <section class="card" id="app-analysis-output" aria-live="polite">
+    <h2>Safety Assessment Output</h2>
+    <p style="color:var(--muted);">Select a preset or customize permissions and click <strong>Analyze Educational Risk</strong>.</p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app_checker.js') }}"></script>
+{% endblock %}

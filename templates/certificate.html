@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Certificate of Completion — {{ t.brand }}{% endblock %}
+{% block content %}
+{% if cert_status.eligible and cert_status.certificate %}
+  <div class="no-print" style="text-align:center;margin-bottom:1rem;">
+    <button type="button" class="btn btn-primary" id="print-cert-btn">🖨️ Print / Save as PDF Certificate</button>
+    <a class="btn btn-outline" href="{{ url_for('main.impact_page') }}">View Badges &amp; Impact</a>
+  </div>
+
+  <section class="cert-frame">
+    <p style="letter-spacing:0.15em;text-transform:uppercase;color:#0e7490;font-weight:800;margin-bottom:0.25rem;">
+      CyberShield Community Cyber Safety &amp; Awareness Platform
+    </p>
+    <h1 style="font-size:2.1rem;margin:0.4rem 0;color:#0f2942;">Certificate of Completion</h1>
+    <p style="font-size:1.05rem;">This certifies that</p>
+    <h2 style="font-size:1.85rem;color:#0e7490;border-bottom:2px solid #cbd5e1;display:inline-block;padding:0.2rem 1.5rem;">
+      {{ cert_status.certificate.recipient_name }}
+    </h2>
+    <p style="max-width:620px;margin:1rem auto;">
+      has successfully completed all <strong>6 Interactive Cyber Safety Modules</strong>, demonstrated safe response
+      in the <strong>Digital Arrest Scam Simulator</strong>, and passed the <strong>Cyber Safety Post-Test Assessment</strong>
+      with a verified score of <strong>{{ cert_status.certificate.final_score }}%</strong>.
+    </p>
+    <div style="display:flex;justify-content:space-around;flex-wrap:wrap;margin-top:2rem;font-size:0.9rem;color:#475569;">
+      <div>
+        <strong>Certificate ID</strong><br>
+        <code>{{ cert_status.certificate.certificate_id }}</code>
+      </div>
+      <div>
+        <strong>Issued Date</strong><br>
+        {{ cert_status.certificate.issued_at }}
+      </div>
+      <div>
+        <strong>Core Threats Covered</strong><br>
+        Phishing · Digital Arrest · Malicious APKs
+      </div>
+    </div>
+  </section>
+{% else %}
+  <section class="card">
+    <h1>Certificate Locked</h1>
+    <div class="alert alert-danger">
+      <strong>Programme Requirements Not Yet Met</strong>
+      <p>Certificates are issued only after completing all modules, the Digital Arrest Simulator, and scoring at least {{ cert_status.min_post_score|int }}% on the Post-Test.</p>
+      <ul>
+        {% for m in cert_status.missing %}
+          <li>{{ m }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('main.learn_page') }}">Continue Learning Modules</a>
+    <a class="btn btn-outline" href="{{ url_for('main.quiz_page') }}">Go to Assessment</a>
+  </section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/certificate.js') }}"></script>
+{% endblock %}

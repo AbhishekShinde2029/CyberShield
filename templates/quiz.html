@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}{{ t.quiz_heading }} — {{ t.brand }}{% endblock %}
+{% block content %}
+<h1>{{ t.quiz_heading }}</h1>
+<p>
+  Test your cyber safety awareness with randomized questions, multiple difficulty levels, topic breakdowns,
+  and an optional Timed Challenge mode. Take the <strong>Baseline Pre-Test</strong> before learning and the
+  <strong>Final Post-Test</strong> after completing the modules to measure your real awareness improvement.
+</p>
+
+<div class="grid-2" style="margin-bottom:1.25rem;">
+  <section class="card">
+    <h2>Start an Assessment</h2>
+    <form id="quiz-config-form">
+      <div class="form-group">
+        <label for="quiz-type">Assessment Mode</label>
+        <select id="quiz-type">
+          <option value="pre_test" {% if request.args.get('mode') == 'pre_test' %}selected{% endif %}>Baseline Pre-Test (Before Training)</option>
+          <option value="post_test" {% if request.args.get('mode') == 'post_test' %}selected{% endif %}>Final Post-Test (For Certificate &amp; Impact)</option>
+          <option value="timed">Timed Challenge Mode (30s/question)</option>
+          <option value="practice">Topic Practice Quiz</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="quiz-difficulty">Difficulty Level</label>
+        <select id="quiz-difficulty">
+          <option value="all">Mixed (All Difficulty Levels)</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="quiz-category">Topic Filter</label>
+        <select id="quiz-category">
+          <option value="all">All 6 Topics</option>
+          <option value="phishing">Phishing &amp; Links</option>
+          <option value="digital_arrest">Digital Arrest Scams</option>
+          <option value="malicious_apps">Malicious APKs &amp; Permissions</option>
+          <option value="upi_otp">OTP, UPI &amp; Banking</option>
+          <option value="social_identity">Social Media &amp; Identity</option>
+          <option value="passwords">Passwords &amp; 2FA</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="quiz-limit">Number of Questions</label>
+        <select id="quiz-limit">
+          <option value="6">6 Questions (Quick)</option>
+          <option value="12" selected>12 Questions (Standard)</option>
+          <option value="18">18 Questions (Comprehensive)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Start Randomized Quiz</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Certificate of Completion Requirements</h2>
+    <p style="font-size:0.9rem;color:var(--muted);">
+      Certificates are awarded strictly after completing the learning programme — never merely for visiting the site.
+    </p>
+    <ul class="checklist">
+      <li>
+        <span>{% if cert_status.modules_completed >= cert_status.min_modules %}✅{% else %}⬜{% endif %}</span>
+        <span>Complete all {{ cert_status.min_modules }} learning modules ({{ cert_status.modules_completed }}/{{ cert_status.min_modules }})</span>
+      </li>
+      <li>
+        <span>{% if cert_status.digital_arrest_completed %}✅{% else %}⬜{% endif %}</span>
+        <span>Complete the Digital Arrest Scam Simulator</span>
+      </li>
+      <li>
+        <span>{% if cert_status.best_post_score >= cert_status.min_post_score %}✅{% else %}⬜{% endif %}</span>
+        <span>Score at least {{ cert_status.min_post_score|int }}% on Post-Test / Timed Assessment (best: {{ cert_status.best_post_score }}%)</span>
+      </li>
+    </ul>
+    {% if cert_status.eligible and cert_status.certificate %}
+      <div class="alert alert-success">
+        <strong>Unlocked!</strong> Certificate ID: <code>{{ cert_status.certificate.certificate_id }}</code>
+      </div>
+      <a class="btn btn-success" href="{{ url_for('main.certificate_page') }}">View &amp; Print Certificate</a>
+    {% else %}
+      <div class="alert alert-warn">
+        <strong>Not yet unlocked:</strong>
+        <ul style="margin:0.3rem 0 0 1.1rem;">
+          {% for m in cert_status.missing %}
+            <li>{{ m }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card hidden" id="quiz-active-box">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
+    <h2 style="margin:0;" id="quiz-active-title">Active Quiz</h2>
+    <span class="badge badge-danger hidden" id="quiz-timer-badge">Time Remaining: <span id="quiz-timer">00:00</span></span>
+  </div>
+  <form id="quiz-questions-form"></form>
+</section>
+
+<section class="card hidden" id="quiz-results-box" aria-live="polite"></section>
+
+{% if history %}
+<section class="card" style="margin-top:1.25rem;">
+  <h2>Your Recent Assessment Attempts</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Mode</th>
+          <th>Difficulty</th>
+          <th>Score</th>
+          <th>Percentage</th>
+          <th>Time (s)</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td><span class="badge badge-info">{{ h.quiz_type }}</span></td>
+          <td>{{ h.difficulty }}</td>
+          <td>{{ h.score }} / {{ h.total_questions }}</td>
+          <td><strong>{{ h.percentage }}%</strong></td>
+          <td>{{ h.duration_seconds }}s</td>
+          <td>{{ h.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ t.arrest_heading }} — {{ t.brand }}{% endblock %}
+{% block content %}
+<h1>{{ t.arrest_heading }}</h1>
+<p>{{ t.arrest_intro }}</p>
+
+<div class="alert alert-danger">
+  <strong>Legal Fact:</strong> {{ scenario.disclaimer }}
+</div>
+
+<div class="phone-sim" id="digital-arrest-app" data-start-node="{{ scenario.start_node }}">
+  <div class="sim-call-bar">
+    <span id="sim-badge">{{ scenario.nodes[scenario.start_node].badge }}</span>
+    <span>SIMULATED SCAM CALL</span>
+  </div>
+  <h2 id="sim-speaker" style="color:#fde047;margin:0 0 0.25rem;font-size:1rem;">
+    {{ scenario.nodes[scenario.start_node].speaker }}
+  </h2>
+  <h3 id="sim-title" style="color:#ffffff;margin:0 0 0.75rem;">
+    {{ scenario.nodes[scenario.start_node].title }}
+  </h3>
+
+  <div class="dialogue-box" id="sim-dialogue">
+    {{ scenario.nodes[scenario.start_node].dialogue }}
+  </div>
+
+  <div style="margin-bottom:0.75rem;">
+    <button type="button" class="a11y-btn" id="sim-speak-btn">🔊 Listen to Caller Script</button>
+  </div>
+
+  <div id="sim-choices">
+    {% for choice in scenario.nodes[scenario.start_node].choices %}
+      <button type="button" class="choice-btn sim-choice-btn" data-choice-id="{{ choice.id }}">
+        {{ choice.label }}
+      </button>
+    {% endfor %}
+  </div>
+
+  <div id="sim-outcome" class="hidden" aria-live="polite"></div>
+
+  <div style="margin-top:1rem;text-align:right;">
+    <button type="button" class="a11y-btn" id="sim-restart-btn">↺ Restart Scenario</button>
+  </div>
+</div>
+
+<div id="sim-initial-data" class="hidden"
+     data-badge="{{ scenario.nodes[scenario.start_node].badge }}"
+     data-speaker="{{ scenario.nodes[scenario.start_node].speaker }}"
+     data-title="{{ scenario.nodes[scenario.start_node].title }}"
+     data-dialogue="{{ scenario.nodes[scenario.start_node].dialogue }}">
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/digital_arrest.js') }}"></script>
+{% endblock %}

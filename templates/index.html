@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>{{ t.hero_title }}</h1>
+  <p>{{ t.hero_subtitle }}</p>
+  <div class="cta-row">
+    <a class="btn btn-accent" href="{{ url_for('main.quiz_page') }}?mode=pre_test">{{ t.cta_pretest }}</a>
+    <a class="btn btn-primary" href="{{ url_for('main.learn_page') }}">{{ t.cta_learn }}</a>
+    <a class="btn btn-outline" href="{{ url_for('main.digital_arrest_page') }}">{{ t.cta_sim }}</a>
+    <a class="btn btn-danger" href="{{ url_for('main.emergency_page') }}">{{ t.cta_emergency }}</a>
+  </div>
+</section>
+
+<section style="margin-bottom:1.5rem;">
+  <h2>Three Primary Community Threat Categories</h2>
+  <div class="grid-3">
+    <article class="card">
+      <span class="badge badge-warn">Threat 01</span>
+      <h3>Phishing &amp; Online Fraud</h3>
+      <p>Fake KYC SMS messages, lookalike banking domains, QR-code payment traps, job scams, and OTP theft.</p>
+      <a class="btn btn-outline" href="{{ url_for('main.scam_challenge_page') }}">Practice Scam Challenge</a>
+    </article>
+    <article class="card">
+      <span class="badge badge-danger">Threat 02</span>
+      <h3>Digital Arrest Scams</h3>
+      <p>Impersonators posing as Police, CBI, or Customs over video calls. Remember: India has <strong>no legal Digital Arrest</strong>.</p>
+      <a class="btn btn-outline" href="{{ url_for('main.digital_arrest_page') }}">Enter Call Simulator</a>
+    </article>
+    <article class="card">
+      <span class="badge badge-info">Threat 03</span>
+      <h3>Malicious Applications</h3>
+      <p>Fake wedding/challan <code>.apk</code> files, predatory loan apps, and spyware requesting SMS, contacts, and Accessibility access.</p>
+      <a class="btn btn-outline" href="{{ url_for('main.app_checker_page') }}">Inspect App Permissions</a>
+    </article>
+  </div>
+</section>
+
+<section class="card" style="margin-bottom:1.5rem;">
+  <h2>Recommended 5-Step Community Learning Journey</h2>
+  <div class="grid-4">
+    <div>
+      <strong>Step 1 · Baseline Pre-Test</strong>
+      <p>Measure current awareness before training without guessing.</p>
+    </div>
+    <div>
+      <strong>Step 2 · 6 Interactive Modules</strong>
+      <p>Read concise examples, tick safety checklists, and listen in EN / HI / KN.</p>
+    </div>
+    <div>
+      <strong>Step 3 · Real-World Simulators</strong>
+      <p>Spot scam messages, resist Digital Arrest pressure, and inspect app permissions.</p>
+    </div>
+    <div>
+      <strong>Step 4 · Post-Test &amp; Certificate</strong>
+      <p>Measure percentage-point + relative improvement and earn a verified certificate.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Live Community Impact Snapshot</h2>
+  <div class="grid-4">
+    <div>
+      <small>Registered Learners</small>
+      <div class="kpi-num">{{ stats.total_learners }}</div>
+    </div>
+    <div>
+      <small>Quiz Assessments Taken</small>
+      <div class="kpi-num">{{ stats.total_quiz_attempts }}</div>
+    </div>
+    <div>
+      <small>Average Pre vs Post Score</small>
+      <div class="kpi-num">{{ stats.impact.pre_avg }}% → {{ stats.impact.post_avg }}%</div>
+    </div>
+    <div>
+      <small>Certificates Earned</small>
+      <div class="kpi-num">{{ stats.certificates_issued }}</div>
+    </div>
+  </div>
+  <p style="color:var(--muted);font-size:0.88rem;margin-bottom:0;">
+    Metrics reflect real recorded learner and community campaign activity stored in the platform database.
+  </p>
+</section>
+{% endblock %}
